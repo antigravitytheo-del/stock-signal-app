@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -32,8 +32,20 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Run 151-assertion technical analysis & backtest engine suite
+        run: dart run tool/verify_engine.dart
+
       - name: Run unit & widget tests
-        run: flutter test --timeout 60s
+        run: |
+          set +e
+          flutter test --timeout 60s --reporter expanded > test_out.txt 2>&1
+          EXIT_CODE=$?
+          cat test_out.txt
+          if [ $EXIT_CODE -ne 0 ]; then
+            ERR_SUMMARY=$(tail -n 35 test_out.txt | tr '\n' ' ')
+            echo "::error::flutter test failed: $ERR_SUMMARY"
+            exit $EXIT_CODE
+          fi
 
       - name: Build release APK
         run: flutter build apk --release
