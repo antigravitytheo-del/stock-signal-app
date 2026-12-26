@@ -12,6 +12,18 @@ import 'package:stock_signal_app/domain/signals/signal_scoring_engine.dart';
 import 'package:stock_signal_app/main.dart';
 import 'package:stock_signal_app/ui/core/app_controller.dart';
 
+class _InMemoryStorageService extends LocalStorageService {
+  Map<String, dynamic>? _data;
+
+  @override
+  Future<Map<String, dynamic>?> readJson() async => _data;
+
+  @override
+  Future<void> writeJson(Map<String, dynamic> data) async {
+    _data = Map<String, dynamic>.from(data);
+  }
+}
+
 void main() {
   group('Technical Analysis & Backtest Engine', () {
     test('normalizes HK and US stock symbols', () {
@@ -51,19 +63,21 @@ void main() {
       final controller = AppController(
         stockRepository: StockRepository(preferOffline: true),
         settingsRepository: SettingsRepository(
-          storage: LocalStorageService(fileName: 'widget_test_state.json'),
+          storage: _InMemoryStorageService(),
         ),
       );
       await controller.initialize();
 
       await tester.pumpWidget(StockSignalApp(controller: controller));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
 
       expect(find.text('智析股訊・自選監控'), findsOneWidget);
       expect(find.text('0700.HK'), findsWidgets);
 
       await tester.tap(find.text('技術分析'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
 
       expect(find.text('四大維度評分總覽'), findsOneWidget);
     });
