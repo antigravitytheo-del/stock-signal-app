@@ -79,7 +79,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
-      expect(find.text('四大維度評分總覽'), findsOneWidget);
+      expect(find.textContaining('綜合評分'), findsOneWidget);
     });
   });
 }
