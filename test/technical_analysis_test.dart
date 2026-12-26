@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stock_signal_app/data/repositories/settings_repository.dart';
+import 'package:stock_signal_app/data/repositories/stock_repository.dart';
+import 'package:stock_signal_app/data/services/local_storage_service.dart';
+import 'package:stock_signal_app/data/services/offline_market_data_service.dart';
+import 'package:stock_signal_app/domain/backtest/backtest_engine.dart';
+import 'package:stock_signal_app/domain/indicators/technical_analysis_engine.dart';
+import 'package:stock_signal_app/domain/models/analysis_models.dart';
+import 'package:stock_signal_app/domain/models/backtest_models.dart';
+import 'package:stock_signal_app/domain/models/market_models.dart';
+import 'package:stock_signal_app/domain/signals/signal_scoring_engine.dart';
+import 'package:stock_signal_app/main.dart';
+import 'package:stock_signal_app/ui/core/app_controller.dart';
+
+void main() {
+  group('Technical Analysis & Backtest Engine', () {
+    test('normalizes HK and US stock symbols', () {
+      expect(StockInfo.normalizeSymbol('700'), '0700.HK');
+      expect(StockInfo.normalizeSymbol('5'), '0005.HK');
+      expect(StockInfo.normalizeSymbol('nvda'), 'NVDA');
+    });
+
+    test('computes all 24 technical indicator signals and valid backtest', () async {
+      final repo = StockRepository(preferOffline: true);
+      final series = await repo.getStockSeries(
+        OfflineMarketDataService.findInfo('0700.HK'),
+      );
+      const ta = TechnicalAnalysisEngine();
+      const scorer = SignalScoringEngine();
+      const bt = BacktestEngine();
+
+      final snap = ta.compute(series.candles);
+      final strategy = StrategyConfig.fromPreset(StrategyPreset.balanced);
+      final analysis = scorer.evaluateAt(snap, strategy);
+      expect(analysis.signals.length, IndicatorId.values.length);
+      expect(analysis.compositeScore, inInclusiveRange(-100.0, 100.0));
+      expect(analysis.tradePlan.stopLoss, lessThan(analysis.closePrice));
+
+      final result = bt.run(
+        snapshot: snap,
+        strategy: strategy,
+        config: const BacktestConfig(),
+      );
+      expect(result.equityCurve, isNotEmpty);
+      expect(result.maxDrawdownPct, inInclusiveRange(0.0, 100.0));
+    });
+  });
+
+  group('StockSignalApp Widget Smoke Test', () {
+    testWidgets('renders Watchlist and switches to Analysis tab', (tester) async {
+      final controller = AppController(
+        stockRepository: StockRepository(preferOffline: true),
+        settingsRepository: SettingsRepository(
+          storage: LocalStorageService(fileName: 'widget_test_state.json'),
+        ),
+      );
+      await controller.initialize();
+
+      await tester.pumpWidget(StockSignalApp(controller: controller));
+      await tester.pumpAndSettle();
+
+      expect(find.text('智析股訊・自選監控'), findsOneWidget);
+      expect(find.text('0700.HK'), findsWidgets);
+
+      await tester.tap(find.text('技術分析'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('四大維度評分總覽'), findsOneWidget);
+    });
+  });
+}

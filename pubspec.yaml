@@ -1,0 +1,18 @@
+name: stock_signal_app
+description: 港美股全指標技術分析與入市／出市訊號應用程式（Flutter Android）
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
