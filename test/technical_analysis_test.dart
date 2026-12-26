@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stock_signal_app/data/repositories/settings_repository.dart';
 import 'package:stock_signal_app/data/repositories/stock_repository.dart';
@@ -60,6 +61,11 @@ void main() {
 
   group('StockSignalApp Widget Smoke Test', () {
     testWidgets('renders Watchlist and switches to Analysis tab', (tester) async {
+      tester.view.physicalSize = const Size(1080, 1920);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
       final controller = AppController(
         stockRepository: StockRepository(preferOffline: true),
         settingsRepository: SettingsRepository(

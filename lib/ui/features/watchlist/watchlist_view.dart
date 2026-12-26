@@ -75,48 +75,51 @@ class _WatchlistViewState extends State<WatchlistView> {
                   // Filter & Strategy Status Strip
                   Padding(
                     padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
-                    child: Row(
-                      children: [
-                        ChoiceChip(
-                          label: const Text('全部市場'),
-                          selected: _vm.marketFilter == null,
-                          onSelected: (_) => _vm.setMarketFilter(null),
-                        ),
-                        const SizedBox(width: 8),
-                        ChoiceChip(
-                          label: const Text('港股 HK'),
-                          selected: _vm.marketFilter == StockMarket.hk,
-                          onSelected: (_) => _vm.setMarketFilter(StockMarket.hk),
-                        ),
-                        const SizedBox(width: 8),
-                        ChoiceChip(
-                          label: const Text('美股 US'),
-                          selected: _vm.marketFilter == StockMarket.us,
-                          onSelected: (_) => _vm.setMarketFilter(StockMarket.us),
-                        ),
-                        const Spacer(),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          ChoiceChip(
+                            label: const Text('全部市場'),
+                            selected: _vm.marketFilter == null,
+                            onSelected: (_) => _vm.setMarketFilter(null),
                           ),
-                          decoration: BoxDecoration(
-                            color: AppColors.accent.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: AppColors.accent.withValues(alpha: 0.35),
+                          ChoiceChip(
+                            label: const Text('港股 HK'),
+                            selected: _vm.marketFilter == StockMarket.hk,
+                            onSelected: (_) => _vm.setMarketFilter(StockMarket.hk),
+                          ),
+                          ChoiceChip(
+                            label: const Text('美股 US'),
+                            selected: _vm.marketFilter == StockMarket.us,
+                            onSelected: (_) => _vm.setMarketFilter(StockMarket.us),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: AppColors.accent.withValues(alpha: 0.35),
+                              ),
+                            ),
+                            child: Text(
+                              '策略：${widget.appController.strategy.preset.label}',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.accent,
+                              ),
                             ),
                           ),
-                          child: Text(
-                            '策略：${widget.appController.strategy.preset.label}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.accent,
-                            ),
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
 
