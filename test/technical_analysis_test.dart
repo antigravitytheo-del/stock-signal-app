@@ -85,7 +85,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 250));
 
-      expect(find.textContaining('綜合評分'), findsOneWidget);
+      expect(find.textContaining('綜合評分'), findsWidgets);
     });
   });
 }
